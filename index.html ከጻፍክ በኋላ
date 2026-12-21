@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MIKO BINGO - Telegram Bingo Game">
+<meta name="theme-color" content="#10172a">
+<title>MIKO BINGO</title>
+<style>
+body {
+  background: #10172a;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 15px;
+}
+h1 { color: gold; }
+#number {
+  font-size: 55px;
+  color: gold;
+  margin: 25px;
+  font-weight: bold;
+}
+button {
+  padding: 12px 20px;
+  margin: 5px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+}
+.start { background: #16a34a; color: white; }
+.stop { background: #dc2626; color: white; }
+.reset { background: gold; color: black; }
+#history { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h1>🎱 MIKO BINGO</h1>
+<p>Welcome to MIKO BINGO</p>
+
+<div id="number">READY</div>
+
+<button class="start" onclick="startGame()">START</button>
+<button class="stop" onclick="stopGame()">STOP</button>
+<button class="reset" onclick="resetGame()">RESET</button>
+
+<h3>Number History</h3>
+<div id="history">No numbers yet</div>
+
+<script>
+let numbers = [];
+let timer = null;
+
+function startGame() {
+  if (timer) return;
+
+  timer = setInterval(() => {
+    if (numbers.length >= 75) {
+      stopGame();
+      return;
+    }
+
+    let n;
+    do {
+      n = Math.floor(Math.random() * 75) + 1;
+    } while (numbers.includes(n));
+
+    numbers.push(n);
+
+    let letter =
+      n <= 15 ? "B" :
+      n <= 30 ? "I" :
+      n <= 45 ? "N" :
+      n <= 60 ? "G" : "O";
+
+    document.getElementById("number").innerText = letter + " - " + n;
+    document.getElementById("history").innerText = numbers.join(", ");
+
+    if ("speechSynthesis" in window) {
+      let speech = new SpeechSynthesisUtterance("Number " + n);
+      speech.lang = "en-US";
+      speechSynthesis.speak(speech);
+    }
+  }, 3000);
+}
+
+function stopGame() {
+  clearInterval(timer);
+  timer = null;
+}
+
+function resetGame() {
+  stopGame();
+  numbers = [];
+  document.getElementById("number").innerText = "READY";
+  document.getElementById("history").innerText = "No numbers yet";
+}
+</script>
+
+</body>
+
+</html>
